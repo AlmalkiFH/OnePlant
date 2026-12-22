@@ -1,10 +1,12 @@
 # OnePlant
 
-A working prototype of a plant operations workspace for a **fictional** petrochemical site. All data is demo data.
+A working prototype of one digital platform for plant engineers, on a **fictional** petrochemical site. All emails, documents and data are made up.
 
-- **Plant:** a top-down site layout. Select any instrument, tank or piece of equipment to start a risk assessment or request a critical bypass.
-- **Risk register:** risk assessments rated on a 5 × 5 matrix by cell colour (red Major, orange Significant, yellow Minor, green Insignificant).
-- **Bypasses:** critical bypasses kept in their own log with approvals, time limits, extensions and reinstatement. They are not counted as plant risk.
-- **Knowledge graph:** built from the P&IDs, linking HAZOP, LOPA, maintenance, inspection and process data to find abnormalities.
+- **Home:** one search box over documents, email, schedule, historian, maintenance, risk and equipment. Answers come with numbered sources.
+- **Your day:** what needs you, where it is on the plant, and what is planned.
+- **Mail and schedule:** emails beside the equipment they name, and plans that clash, with the procedure line behind each clash.
+- **Read a file:** pulls equipment, values and actions out of demo reports.
+- **Plant, risk and bypasses:** a site layout, a risk register on a 5 × 5 matrix rated by cell colour, and a separate critical bypass log.
+- **Trends and graph:** historian signals with limits, and a knowledge graph built from the P&IDs.
 
-Open `index.html` or the GitHub Pages site. On GitHub Pages, entries you create last until you leave the page. The shared register, Ask and P&ID import only work in the hosted Claude version.
+Open the GitHub Pages site, or serve this folder with any web server. On GitHub Pages, answers are put together from the records without Claude, and entries you create last until you leave the page. Answers written by Claude, shared entries and reading a P&ID image work only in the version hosted on Claude.
