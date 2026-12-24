@@ -185,6 +185,8 @@ body.slim #side{width:52px}@media(min-width:1280px){body.slim #side .logo span,b
 .no{background:var(--late)}.pin path{fill:var(--late)}.box.hero{border-width:2px;border-color:#7fd6d2}.try button:hover{background:var(--tint);box-shadow:inset 0 0 0 1px var(--acc);color:var(--ink)}
 .chip.on,.seg.on{background:var(--acc);color:#fff}.me i{background:#efe6ff;color:#6a35d6}#toast{background:#12304a}
 .cite,.bdg,.pill.on,.tint{color:#00605f}#side .bdg,#tabs .bdg{color:#fff}.cite:hover{color:#fff}
+.msg{display:grid;align-content:center;min-height:128px;margin-bottom:26px;transition:opacity .25s,transform .25s}.msg.out{opacity:0;transform:translateY(-6px)}section.hero .msg .say{margin:12px auto 0}section.hero{max-width:740px}
+@media(max-width:699px){.msg{min-height:158px;margin-bottom:20px}}
 </style>
 </head>
 <body data-p="home">
@@ -192,7 +194,7 @@ body.slim #side{width:52px}@media(min-width:1280px){body.slim #side .logo span,b
 <div id="panel"><header class="top"><a class="logo" href="#" aria-label="OnePlant home"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M3 19a16 16 0 0 1 32 0Z" fill="currentColor"/><circle cx="19" cy="19" r="16" fill="none" stroke="currentColor" stroke-width="3.4"/></svg><span><b>OnePlant</b><small>Plant workspace</small></span></a><span class="demo"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8 19.4 6.6v5.2c0 4.4-3 7.4-7.4 8.8-4.4-1.4-7.4-4.4-7.4-8.8V6.6zM8.8 12l2.3 2.3 4.2-4.4"/></svg>Fictional site, demo data</span>
 <button class="find1" data-opensearch aria-label="Search everything"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.8 17.2a6.4 6.4 0 1 0 0-12.8 6.4 6.4 0 0 0 0 12.8zM15.6 15.6l4.6 4.6"/></svg><span>Search or ask anything</span><kbd>/</kbd></button>
 <span class="cl"><claude-comment></claude-comment><claude-share></claude-share><claude-people></claude-people></span></header>
-<main id="main"><div class="home"><section class="hero"><h1>What do you want to know?</h1><p class="say">Ask in your own words, or type a tag.</p></section></div></main></div>
+<main id="main"><div class="home"><section class="hero"><h1>One search for the whole plant.</h1><p class="say">Type a tag, a few words or a full question.</p></section></div></main></div>
 <nav id="tabs" aria-label="Main, phone"></nav>
 <div id="layer"></div><div id="toast" role="status"></div>
 <script src="js/data.js"></script>

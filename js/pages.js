@@ -13,6 +13,7 @@ const BOX = (mode, q = '') => `<form class="box ${mode}" role="search" autocompl
   <div class="sugp" role="listbox" aria-label="Suggestions" hidden></div></form>`;
 let FQ = {q:'', kind:'all'};
 function mountBox(form, focus = false) {
+  const mode = form.classList.contains('hero') ? 'hero' : 'slim';
   const ta = $('textarea', form), pop = $('.sugp', form); let sel = 0, items = [];
   const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 132) + 'px'; };
   const close = () => { pop.hidden = true; form.classList.remove('open'); };
@@ -20,7 +21,7 @@ function mountBox(form, focus = false) {
     const r = search(q, {kind:FQ.kind, max:6}); items = [null, ...r.hits.map(h => h.id)]; sel = Math.min(sel, items.length - 1);
     pop.innerHTML = `<button type="button" class="sg${sel === 0 ? ' on' : ''}" data-i="0">${IC(isQ(q) ? 'spark' : 'search', 20)}<span><b>${esc(q)}</b></span><small>${isQ(q) ? 'Ask' : 'Search all'}</small></button>` + r.hits.map((h, i) => `<button type="button" class="sg${sel === i + 1 ? ' on' : ''}" data-i="${i + 1}">${IC(KIND[h.kind].i, 20)}<span>${h.kind === 'tag' ? `<i class="tn">${esc(h.id)}</i> ${esc(nodeName(h.id))}` : mark(h.t, r.terms)}</span><small>${esc(h.kind === 'tag' ? TYPE[N.get(h.id).type] : h.kind === 'mail' ? h.who : h.sub)}</small></button>`).join('');
     pop.hidden = false; form.classList.add('open'); };
-  const go = i => { const q = ta.value.trim(); close(); ta.blur(); closeLayer(); if (i > 0 && items[i]) openAny(items[i]); else if (q) goFind(q, FQ.kind); };
+  const go = i => { const q = ta.value.trim() || (mode === 'hero' ? HQ : ''); close(); ta.blur(); closeLayer(); if (i > 0 && items[i]) openAny(items[i]); else if (q) goFind(q, FQ.kind); };
   ta.oninput = () => { sel = 0; grow(); draw(); };
   ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(pop.hidden ? 0 : sel); } else if (!pop.hidden && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length; draw(); } else if (e.key === 'Escape' && !pop.hidden) { e.stopPropagation(); close(); } };
   ta.onfocus = () => { form.classList.add('foc'); if (ta.value.trim().length > 1 && !form.classList.contains('slim')) draw(); };
@@ -53,16 +54,37 @@ function openAny(id) {
 /* ================================================================== home */
 const TRY = ['Brief me on today', 'What is overdue for test?', 'How long can a SIL 2 trip stay bypassed?', 'Why does K-1202A keep tripping?', 'What loading rate can we promise the next carrier?'];
 let ALLN = false;
+/* the message over the box: written from what is true on the plant now, one at a time.
+   Each brings its own question, which is also the example in the box; sending an empty box asks it. */
+function homeMsgs() {
+  const h = new Date().getHours(), part = h < 12 ? 'this morning' : h < 17 ? 'this afternoon' : 'this evening', n = x => NUMW[x] || String(x), out = [];
+  out.push([`What are you looking for ${part}?`, 'Type a tag, a few words or a full question.', TRY[3]]);
+  const c = clashes(); if (c.length) out.push([c.length === 1 ? 'One plan clashes. Want the short version?' : `${n(c.length)} plans clash. Want the short version?`, `${cap(c[0].say)}.`, 'Brief me on today']);
+  const od = F.filter(x => x.rule === 'oblig' && /overdue/.test(x.t)); if (od.length) out.push([od.length === 1 ? 'One test is overdue. See which one.' : `${n(od.length)} tests are overdue. See which ones.`, `${cap(od[0].say)}.`, 'What is overdue for test?']);
+  const tr = tripsOn('K-1202A').length; if (tr) out.push([`K-1202A has tripped ${tr === 1 ? "once" : n(tr).toLowerCase() + " times"} in a year. Ask why.`, 'OnePlant follows the P&ID outwards and shows the records behind the answer.', 'Why does K-1202A keep tripping?']);
+  if (!DIRTY || (buildIndex(), DIRTY = false, 1)) out.push([`${IDX.length} records, one search.`, 'Documents, email, schedule, trends, maintenance and risk. Every answer shows its source.', 'How long can a SIL 2 trip stay bypassed?']);
+  return out;
+}
+let MSGI = 0, MSGT = 0, HQ = '';
+function runMsgs() {
+  clearInterval(MSGT); const el = $('#msg'), ta = $('.box.hero textarea'), l = homeMsgs(), phone = innerWidth < 640; let shown = 0, over = false;
+  const put = () => { const m = l[MSGI % l.length]; $('h1', el).textContent = m[0]; $('.say', el).textContent = m[1]; HQ = m[2]; ta.placeholder = phone ? HQ : 'e.g. ' + HQ; };
+  put(); const hero = $('section.hero'); hero.onpointerenter = e => { over = e.pointerType === 'mouse'; }; hero.onpointerleave = () => { over = false; };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { MSGI++; return; }
+  /* one round, then it rests; it waits while someone is reading, typing or away */
+  MSGT = setInterval(() => { if (!el.isConnected) return clearInterval(MSGT); if (over || document.hidden || ta.value || document.activeElement === ta) return; if (shown++ >= l.length) return clearInterval(MSGT);
+    el.classList.add('out'); setTimeout(() => { if (!el.isConnected) return; MSGI++; put(); el.classList.remove('out'); }, 260); }, 6500);
+}
 function needRow(x, i, pins) { return `<li><button class="nr" data-tagp="${esc(x.tag)}" data-pin="${esc(x.tag)}">${pins ? `<span class="no">${i + 1}</span>` : ''}<span class="tx"><span class="l1"><i class="tn">${esc(x.tag)}</i>${x.due ? `<em>${dayWord(x.due) === 'today' ? 'Today' : cap(dayWord(x.due))} ${fH(x.due)}</em>` : ''}</span><b>${nbs(cap(x.head.say))}</b><small>${esc(srcLine(x.sig))}</small></span></button></li>`; }
 function agRow(v, bad) { const now = v.s < Date.now(), w = dayWord(v.s); return `<li><button class="ar${bad ? ' bad' : ''}" ${v.entry ? `data-entry="${esc(v.entry)}"` : `data-ev="${esc(v.id)}"`}><time>${now ? 'Now' : fH(v.s)}${!now && w !== 'today' ? `<i>${w === 'tomorrow' ? 'Tomorrow' : w.slice(0, 3)}</i>` : ''}</time><span><b>${nbs(v.t)}</b><small>${esc(bad ? 'Clashes with another plan' : now ? 'until ' + fH(v.e) : v.where || (v.tent || v.plan ? 'Not approved yet' : v.kind === 'byp' ? 'Bypass starts' : 'On the plant'))}</small></span></button></li>`; }
 function vHome() {
   const g = needs(), c = clashes(), top = ALLN ? g : g.slice(0, 5), bad = new Set(c.flatMap(x => [x.a.id, x.b.id]));
-  main.innerHTML = `<div class="home"><section class="hero"><span class="tile">${IC('spark', 27)}</span><h1>What do you want to know?</h1><p class="say">Ask in your own words, or type a tag. OnePlant searches every document, email and record, and shows where each answer comes from.</p>${BOX('hero')}<div class="try">${TRY.slice(0, 3).map(q => `<button data-try="${esc(q)}">${esc(q)}</button>`).join('')}</div></section>
+  main.innerHTML = `<div class="home"><section class="hero"><span class="tile">${IC('spark', 27)}</span><div class="msg" id="msg"><h1></h1><p class="say"></p></div>${BOX('hero')}<div class="try">${TRY.slice(0, 3).map(q => `<button data-try="${esc(q)}">${esc(q)}</button>`).join('')}</div></section>
    <h2 class="hi1">${esc(hello(g, c))}</h2><section class="day"><div class="c1"><h2>Needs you</h2><ol class="nl">${top.map((x, i) => needRow(x, i, i < 9)).join('') || '<li class="empty">Nothing is waiting for you. New approvals, emails and findings show up here.</li>'}</ol>${g.length > 5 ? `<button class="lnk" id="alln">${ALLN ? 'Show the first five' : `Show all ${g.length}`}</button>` : ''}</div>
     <figure class="c2"><h2>On the plant</h2><a class="mapw" href="#plant" aria-label="Open the plant layout"><svg class="aer mini" viewBox="30 14 1540 946" preserveAspectRatio="xMidYMid slice" role="img" aria-label="The site from above, with a numbered pin for each item">${plotBase(true)}<g class="pins">${top.slice(0, 9).map((x, i) => [x, i]).reverse().map(([x, i]) => pinSVG(x.tag, i + 1)).join('')}</g></svg></a></figure>
     <div class="c3"><h2>${agenda(6).every(v => dayWord(v.s) !== 'today' && v.s > Date.now()) ? 'Coming up' : 'Today'}</h2><ol class="al">${agenda(6).map(v => agRow(v, bad.has(v.id))).join('')}</ol><a class="lnk" href="#schedule">Open the schedule</a></div></section>
    <p class="foot">${Object.keys(SRC).length} systems in one place. <a href="#connections">Connections</a></p></div>`;
-  mountBox($('.box'), false);
+  mountBox($('.box'), false); runMsgs();
   const hot = id => { $$('.pin').forEach(p => p.classList.toggle('on', p.dataset.pin === id)); const on = $('.pin.on'); if (on) on.parentNode.append(on); };
   $('.nl').onpointerover = e => { const b = e.target.closest('[data-pin]'); if (b) hot(b.dataset.pin); }; $('.nl').onpointerleave = () => hot('');
   $('.nl').addEventListener('focusin', e => { const b = e.target.closest('[data-pin]'); if (b) hot(b.dataset.pin); });
